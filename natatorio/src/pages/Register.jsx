@@ -4,7 +4,7 @@ import { Container, Row, Col, Card, Form, Button, Alert, Spinner, ToggleButton, 
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
-  const { registerWithEmail, loginWithGoogle, loginWithFacebook, redirectError, clearRedirectError } = useAuth();
+  const { registerWithEmail, loginWithGoogle, loginWithFacebook } = useAuth();
   const navigate = useNavigate();
 
   const [role, setRole] = useState("atleta");
@@ -34,10 +34,9 @@ export default function Register() {
     }
   };
 
-  // Con popup (navegador normal), la función devuelve el usuario ya
-  // logueado: navegamos apenas resuelve, y App.jsx lo manda a completar el
-  // perfil si todavía no existe. Con redirect (app instalada), la página
-  // se recarga sola al volver.
+  // La función devuelve el usuario ya logueado (siempre usamos popup, ver
+  // AuthContext): navegamos apenas resuelve, y App.jsx lo manda a completar
+  // el perfil si todavía no existe.
   const handleSocial = async (fn) => {
     setError("");
     setBusy(true);
@@ -66,11 +65,6 @@ export default function Register() {
 
           <Card className="swim-card p-3 p-sm-4">
             <Card.Body>
-              {redirectError && (
-                <Alert variant="danger" className="py-2 small" onClose={clearRedirectError} dismissible>
-                  {traducirError(redirectError)}
-                </Alert>
-              )}
               <div className="d-grid gap-2 mb-3">
                 <Button className="btn-swim-outline border" disabled={busy} onClick={() => handleSocial(loginWithGoogle)}>
                   Registrarme con Google

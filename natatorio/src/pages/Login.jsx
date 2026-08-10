@@ -4,7 +4,7 @@ import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from "react-b
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
-  const { loginWithEmail, loginWithGoogle, loginWithFacebook, redirectError, clearRedirectError } = useAuth();
+  const { loginWithEmail, loginWithGoogle, loginWithFacebook } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,9 +25,8 @@ export default function Login() {
     }
   };
 
-  // Con popup (navegador normal), la función devuelve el usuario ya
-  // logueado: navegamos apenas resuelve. Con redirect (app instalada), la
-  // página se recarga sola al volver; App.jsx decide a dónde ir.
+  // La función devuelve el usuario ya logueado (siempre usamos popup, ver
+  // AuthContext): navegamos apenas resuelve.
   const handleSocial = async (fn) => {
     setError("");
     setBusy(true);
@@ -56,11 +55,6 @@ export default function Login() {
 
           <Card className="swim-card p-3 p-sm-4">
             <Card.Body>
-              {redirectError && (
-                <Alert variant="danger" className="py-2 small" onClose={clearRedirectError} dismissible>
-                  {traducirError(redirectError)}
-                </Alert>
-              )}
               <div className="d-grid gap-2 mb-3">
                 <Button className="btn-swim-outline border" disabled={busy} onClick={() => handleSocial(loginWithGoogle)}>
                   Continuar con Google

@@ -436,28 +436,30 @@ funcione realmente sin conexión (por ejemplo, cronometrar en una pileta
 sin señal y sincronizar después), se puede sumar la persistencia offline
 de Firestore — es un cambio aparte, avisame si te interesa.
 
-### Login social: popup en navegador, redirect solo instalada
+### Login social: siempre popup, también instalada
 
-El login con Google/Facebook usa `signInWithPopup` cuando la app corre en
-una pestaña normal del navegador, y `signInWithRedirect` únicamente cuando
-corre instalada (modo standalone).
+El login con Google/Facebook usa `signInWithPopup` en todos los casos,
+también cuando la app corre instalada (modo standalone).
 
-¿Por qué no redirect siempre? `signInWithRedirect` depende de que el
-navegador comparta almacenamiento entre tu dominio y el dominio de
-autenticación de Firebase (`*.firebaseapp.com`) durante la ida y vuelta a
-Google/Facebook. Varios navegadores modernos (Chrome, Safari) bloquean ese
-almacenamiento entre sitios por privacidad, lo que hace que el login
-falle **en silencio** (sin ningún error visible) en una pestaña normal: la
-persona da los permisos en Google, vuelve al sitio, y queda como si nunca
-hubiera iniciado sesión. El popup no tiene ese problema porque se
-comunica directo con la pestaña que lo abrió, sin depender de ese
-almacenamiento compartido — por eso es el método por defecto.
+Antes usábamos `signInWithRedirect` en modo instalado, pensando que sería
+más confiable ahí que el popup. En la práctica resultó ser al revés:
+`signInWithRedirect` depende de que el navegador mantenga cierto estado
+compartido entre tu dominio y el dominio de autenticación de Firebase
+(`*.firebaseapp.com`) durante la ida y vuelta a Google/Facebook, y ese
+estado se pierde con más frecuencia justo en modo instalado — lo que hace
+que el login falle **en silencio** (sin ningún error visible): la persona
+da los permisos en Google, vuelve a la app, y queda como si nunca hubiera
+iniciado sesión. El popup no tiene ese problema porque se comunica
+directo con la ventana que lo abrió, sin depender de ese almacenamiento
+compartido — y si llegara a fallar por algún motivo, sí muestra un error
+en pantalla en vez de fallar en silencio.
 
-Si en algún momento el login por redirect (modo instalado) da el mismo
-problema, la solución definitiva de Firebase es configurar un `authDomain`
-propio, en el mismo dominio que tu app (vía Firebase Hosting), en vez del
-`*.firebaseapp.com` por defecto — así todo el flujo queda en el mismo
-sitio y deja de depender de almacenamiento entre dominios. Más info:
+Si en algún momento el popup también da problemas en algún dispositivo
+puntual, la alternativa de Firebase es volver a `signInWithRedirect` pero
+configurando un `authDomain` propio, en el mismo dominio que tu app (vía
+Firebase Hosting), en vez del `*.firebaseapp.com` por defecto — así todo
+el flujo queda en el mismo sitio y deja de depender de almacenamiento
+entre dominios. Más info:
 https://firebase.google.com/docs/auth/web/redirect-best-practices
 
 ## Nota sobre Instagram
