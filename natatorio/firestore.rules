@@ -14,7 +14,12 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isSignedIn() && request.auth.uid == userId;
+      // Cada persona puede editar su propio perfil, pero no cambiarse el rol.
+      // Un profesor puede editar y eliminar a cualquier usuario (incluido el rol).
+      allow update: if isProfesor() ||
+        (isSignedIn() && request.auth.uid == userId &&
+          request.resource.data.role == resource.data.role);
+      allow delete: if isProfesor() && request.auth.uid != userId;
     }
 
     match /times/{timeId} {

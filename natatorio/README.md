@@ -40,9 +40,10 @@ Menú de navegación (Offcanvas lateral izquierdo, con botón ☰ arriba):
 - **Mi historial** (`/historial`, solo atleta) — mejor marca por estilo y el
   historial completo de tiempos, incluyendo de qué torneo (o "Práctica")
   es cada uno.
-- **Configuración** (`/configuracion`, solo profesor) — dos pestañas para
-  administrar sin tocar código: **Estilos** y **Distancias**, disponibles en
-  el formulario de registro de tiempos.
+- **Configuración** (`/configuracion`, solo profesor) — tres pestañas para
+  administrar sin tocar código: **Estilos** y **Distancias** (disponibles en
+  el formulario de registro de tiempos) y **Usuarios** (ver, buscar, editar
+  y eliminar usuarios registrados).
 
 Los atletas ven una campana 🔔 en el menú con las notificaciones de récord
 personal. Es una notificación **dentro de la app** (no un push del sistema
@@ -435,6 +436,31 @@ conexión para leer o guardar en Firestore. Si más adelante querés que
 funcione realmente sin conexión (por ejemplo, cronometrar en una pileta
 sin señal y sincronizar después), se puede sumar la persistencia offline
 de Firestore — es un cambio aparte, avisame si te interesa.
+
+### Administración de usuarios
+
+En `Configuración → Usuarios` el profesor ve todos los usuarios registrados
+(con búsqueda por nombre/correo y filtro por perfil) y puede:
+
+- **Editar** nombre, edad, sexo y perfil (atleta/profesor). El correo no se
+  edita: es el de la cuenta de acceso de Firebase Authentication.
+- **Eliminar** un usuario.
+
+Cosas a tener en cuenta:
+
+- **Eliminar borra el perfil, no la cuenta de acceso.** Desde la app no se
+  puede borrar una cuenta de Firebase Authentication de otra persona (eso
+  requiere el Admin SDK o una Cloud Function). Si alguien eliminado vuelve a
+  ingresar, entra con su cuenta y la app le pide completar el perfil de
+  nuevo, como un usuario nuevo. Para borrar la cuenta del todo hay que
+  hacerlo en Firebase Console → Authentication.
+- **Los registros históricos no se tocan.** Los tiempos, equipos y
+  resultados guardan una copia del nombre al momento de registrarse, así que
+  renombrar o eliminar un usuario no cambia lo ya guardado.
+- Un profesor **no puede eliminarse ni cambiarse el perfil a sí mismo**, para
+  evitar quedarse sin ningún profesor.
+- Las reglas de Firestore ahora impiden que una persona se cambie su propio
+  rol; solo un profesor puede hacerlo.
 
 ### Recuperar contraseña
 

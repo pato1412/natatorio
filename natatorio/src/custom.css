@@ -290,3 +290,15 @@ body {
 .swim-podium-row:first-child td {
   background-color: rgba(242, 183, 5, 0.14) !important;
 }
+
+/* --- Modal (edición de usuarios) --- */
+.swim-modal {
+  background-color: var(--swim-panel);
+  color: #e8f4f6;
+  border: 1px solid var(--swim-border);
+  border-radius: 1rem;
+}
+.swim-modal .modal-header,
+.swim-modal .modal-footer {
+  border-color: var(--swim-border);
+}
