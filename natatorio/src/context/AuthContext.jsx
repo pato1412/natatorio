@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   onAuthStateChanged,
   signInWithPopup,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
@@ -56,6 +57,11 @@ export function AuthProvider({ children }) {
     return cred.user;
   }
 
+  // Envía el correo de Firebase con el enlace para elegir una contraseña nueva.
+  async function resetPassword(email) {
+    await sendPasswordResetEmail(auth, email);
+  }
+
   // Siempre popup: es lo que confirmamos que funciona de forma confiable en
   // esta app, tanto en navegador normal como instalada. signInWithRedirect
   // se usó antes solo en modo standalone, pero depende de que el navegador
@@ -102,6 +108,7 @@ export function AuthProvider({ children }) {
     needsProfile,
     registerWithEmail,
     loginWithEmail,
+    resetPassword,
     loginWithGoogle,
     loginWithFacebook,
     saveProfile,

@@ -436,6 +436,23 @@ funcione realmente sin conexión (por ejemplo, cronometrar en una pileta
 sin señal y sincronizar después), se puede sumar la persistencia offline
 de Firestore — es un cambio aparte, avisame si te interesa.
 
+### Recuperar contraseña
+
+En la pantalla de login hay un link "¿Olvidaste tu contraseña?" que lleva a
+`/forgot-password`: la persona ingresa su correo y Firebase le envía un
+enlace para elegir una contraseña nueva (`sendPasswordResetEmail`). No
+requiere código extra del lado del servidor.
+
+- El mensaje de confirmación es genérico ("si está registrado, te enviamos
+  un enlace"): con la protección contra enumeración de correos activada en
+  Firebase (viene así por defecto en proyectos nuevos) no se puede saber si
+  el correo existe, y así tampoco lo revela la app.
+- Quienes se registraron con Google/Facebook no tienen contraseña; la
+  pantalla se lo recuerda.
+- El correo se puede personalizar (remitente, texto, idioma) en Firebase
+  Console → Authentication → Templates → "Password reset". Conviene
+  ponerlo en español.
+
 ### Login social: siempre popup, también instalada
 
 El login con Google/Facebook usa `signInWithPopup` en todos los casos,

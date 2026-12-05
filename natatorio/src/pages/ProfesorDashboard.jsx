@@ -38,6 +38,7 @@ export default function ProfesorDashboard() {
   const { inscriptos } = useInscriptos(torneoId || null);
   const [recent, setRecent] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [recordBanner, setRecordBanner] = useState(null);
   const sw = useStopwatch();
 
@@ -95,70 +96,80 @@ export default function ProfesorDashboard() {
   const torneo = torneos.find((t) => t.id === torneoId);
 
   const handleSave = async () => {
+    // Evita guardados duplicados si el profesor toca "Guardar" más de una
+    // vez mientras la conexión está lenta (datos móviles, por ejemplo).
+    if (saving) return;
     if (!athleteId || !estiloId || !distancia || sw.elapsed === 0) return;
+    setSaving(true);
     const timeMs = Math.round(sw.elapsed);
 
-    // Busca la mejor marca previa del atleta para este estilo/distancia,
-    // para saber si el tiempo que se está por guardar es un nuevo récord.
-    // El récord se compara en general (sin importar si fue en práctica o
-    // en un torneo), porque es la mejor marca personal del atleta.
-    let previousBestMs = null;
     try {
-      const bestQ = query(
-        collection(db, "times"),
-        where("athleteId", "==", athleteId),
-        where("estilo", "==", estiloId),
-        where("distancia", "==", distancia),
-        orderBy("timeMs", "asc"),
-        limit(1)
-      );
-      const bestSnap = await getDocs(bestQ);
-      if (!bestSnap.empty) previousBestMs = bestSnap.docs[0].data().timeMs;
-    } catch (err) {
-      previousBestMs = null; // si falla la consulta (p. ej. falta el índice), simplemente no se marca como récord
-    }
-
-    const isNewRecord = previousBestMs !== null && timeMs < previousBestMs;
-
-    await addDoc(collection(db, "times"), {
-      athleteId,
-      athleteName: athlete?.fullName || "",
-      estilo: estiloId,
-      estiloLabel: estilo?.label || "",
-      distancia,
-      timeMs,
-      date: new Date().toISOString(),
-      recordedBy: user.uid,
-      isRecord: isNewRecord,
-      torneoId: torneoId || null,
-      torneoNombre: torneo?.nombre || null,
-      createdAt: serverTimestamp(),
-    });
-
-    if (isNewRecord) {
-      const message = `¡Nuevo récord personal en ${estilo?.label} ${distancia} m: ${formatTime(timeMs)}!`;
-      setRecordBanner(`🏆 ${athlete?.fullName}: ${message}`);
+      // Busca la mejor marca previa del atleta para este estilo/distancia,
+      // para saber si el tiempo que se está por guardar es un nuevo récord.
+      // El récord se compara en general (sin importar si fue en práctica o
+      // en un torneo), porque es la mejor marca personal del atleta.
+      let previousBestMs = null;
       try {
-        await addDoc(collection(db, "notifications"), {
-          userId: athleteId,
-          type: "record",
-          message,
-          estilo: estiloId,
-          estiloLabel: estilo?.label || "",
-          distancia,
-          timeMs,
-          read: false,
-          createdAtIso: new Date().toISOString(),
-        });
+        const bestQ = query(
+          collection(db, "times"),
+          where("athleteId", "==", athleteId),
+          where("estilo", "==", estiloId),
+          where("distancia", "==", distancia),
+          orderBy("timeMs", "asc"),
+          limit(1)
+        );
+        const bestSnap = await getDocs(bestQ);
+        if (!bestSnap.empty) previousBestMs = bestSnap.docs[0].data().timeMs;
       } catch (err) {
-        // si falla la notificación, el tiempo ya quedó guardado igual
+        previousBestMs = null; // si falla la consulta (p. ej. falta el índice), simplemente no se marca como récord
       }
-      setTimeout(() => setRecordBanner(null), 6000);
-    }
 
-    setSaved(true);
-    sw.reset();
-    setTimeout(() => setSaved(false), 1800);
+      const isNewRecord = previousBestMs !== null && timeMs < previousBestMs;
+
+      await addDoc(collection(db, "times"), {
+        athleteId,
+        athleteName: athlete?.fullName || "",
+        estilo: estiloId,
+        estiloLabel: estilo?.label || "",
+        distancia,
+        timeMs,
+        date: new Date().toISOString(),
+        recordedBy: user.uid,
+        isRecord: isNewRecord,
+        torneoId: torneoId || null,
+        torneoNombre: torneo?.nombre || null,
+        createdAt: serverTimestamp(),
+      });
+
+      if (isNewRecord) {
+        const message = `¡Nuevo récord personal en ${estilo?.label} ${distancia} m: ${formatTime(timeMs)}!`;
+        setRecordBanner(`🏆 ${athlete?.fullName}: ${message}`);
+        try {
+          await addDoc(collection(db, "notifications"), {
+            userId: athleteId,
+            type: "record",
+            message,
+            estilo: estiloId,
+            estiloLabel: estilo?.label || "",
+            distancia,
+            timeMs,
+            read: false,
+            createdAtIso: new Date().toISOString(),
+          });
+        } catch (err) {
+          // si falla la notificación, el tiempo ya quedó guardado igual
+        }
+        setTimeout(() => setRecordBanner(null), 6000);
+      }
+
+      setSaved(true);
+      sw.reset();
+      setTimeout(() => setSaved(false), 1800);
+    } catch (err) {
+      window.alert("No se pudo guardar el tiempo. Revisa tu conexión e intenta de nuevo.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (timeId) => {
@@ -362,6 +373,7 @@ export default function ProfesorDashboard() {
         onSave={handleSave}
         canSave={canSave}
         saved={saved}
+        saving={saving}
         athleteName={athlete?.fullName}
       />
     </div>

@@ -4,6 +4,7 @@ import { Container, Spinner } from "react-bootstrap";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import CompleteProfile from "./pages/CompleteProfile";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import RankingsGlobal from "./pages/RankingsGlobal";
@@ -65,6 +66,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
           <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+          <Route path="/forgot-password" element={<PublicOnly><ForgotPassword /></PublicOnly>} />
           <Route path="/complete-profile" element={<CompleteProfile />} />
 
           <Route

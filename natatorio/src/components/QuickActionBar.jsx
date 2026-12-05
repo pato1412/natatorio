@@ -1,5 +1,5 @@
 import React from "react";
-import { Container, Button, Badge } from "react-bootstrap";
+import { Container, Button, Badge, Spinner } from "react-bootstrap";
 import { formatTime } from "../theme";
 
 // Barra fija al fondo de la pantalla: siempre visible aunque se haga scroll.
@@ -14,6 +14,7 @@ export default function QuickActionBar({
   onSave,
   canSave,
   saved,
+  saving,
   athleteName,
 }) {
   return (
@@ -53,6 +54,7 @@ export default function QuickActionBar({
               className={`flex-grow-1 fw-bold ${running ? "" : "btn-swim-cyan"}`}
               variant={running ? "danger" : undefined}
               style={{ minHeight: 48 }}
+              disabled={saving}
               onClick={running ? onStop : onStart}
             >
               {running ? "Detener" : "Iniciar"}
@@ -60,15 +62,24 @@ export default function QuickActionBar({
             <Button
               className="btn-swim-gold fw-bold flex-grow-1"
               style={{ minHeight: 48 }}
-              disabled={!canSave}
+              disabled={!canSave || saving}
               onClick={onSave}
             >
-              {saved ? "✓ Guardado" : "Guardar"}
+              {saving ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" />
+                  Guardando…
+                </>
+              ) : saved ? (
+                "✓ Guardado"
+              ) : (
+                "Guardar"
+              )}
             </Button>
             <Button
               className="btn-swim-outline border"
               style={{ minHeight: 48, minWidth: 48 }}
-              disabled={running}
+              disabled={running || saving}
               onClick={onReset}
               aria-label="Reiniciar cronómetro"
               title="Reiniciar"

@@ -85,6 +85,11 @@ export default function Login() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </Form.Group>
+                <div className="text-end mb-3" style={{ marginTop: "-0.5rem" }}>
+                  <Link to="/forgot-password" className="text-swim-cyan small">
+                    ¿Olvidaste tu contraseña?
+                  </Link>
+                </div>
                 {error && <Alert variant="danger" className="py-2 small">{error}</Alert>}
                 <div className="d-grid">
                   <Button type="submit" className="btn-swim-cyan" disabled={busy}>

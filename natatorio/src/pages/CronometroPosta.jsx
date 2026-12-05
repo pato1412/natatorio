@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Container, Card, Form, Button, Badge, Alert } from "react-bootstrap";
+import { Container, Card, Form, Button, Badge, Alert, Spinner } from "react-bootstrap";
 import { doc, getDoc, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
@@ -22,6 +22,7 @@ export default function CronometroPosta() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [tramos, setTramos] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const startRef = useRef(null);
@@ -82,6 +83,8 @@ export default function CronometroPosta() {
   };
 
   const guardarResultado = async (tramosFinales, totalMs) => {
+    if (saving) return;
+    setSaving(true);
     setRunning(false);
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     try {
@@ -101,10 +104,13 @@ export default function CronometroPosta() {
       setSaved(true);
     } catch (err) {
       setError("No se pudo guardar el resultado. Los tiempos siguen en pantalla, podés reintentar.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleMarcarLlegada = () => {
+    if (saving) return;
     const now = Date.now();
     const atletaActual = integrantes[currentIndex];
     const nuevoTramo = {
@@ -130,6 +136,7 @@ export default function CronometroPosta() {
   };
 
   const handleFinalizar = () => {
+    if (saving) return;
     if (tramos.length === 0) {
       handleCancelar();
       return;
@@ -250,14 +257,21 @@ export default function CronometroPosta() {
               </div>
             ) : (
               <div className="d-flex flex-column gap-2">
-                <Button className="btn-swim-gold" size="lg" onClick={handleMarcarLlegada}>
-                  Siguiente atleta
+                <Button className="btn-swim-gold" size="lg" disabled={saving} onClick={handleMarcarLlegada}>
+                  {saving ? (
+                    <>
+                      <Spinner animation="border" size="sm" className="me-2" />
+                      Guardando…
+                    </>
+                  ) : (
+                    "Siguiente atleta"
+                  )}
                 </Button>
                 <div className="d-flex gap-2">
-                  <Button className="btn-swim-outline border flex-fill" onClick={handleFinalizar}>
-                    Finalizar posta
+                  <Button className="btn-swim-outline border flex-fill" disabled={saving} onClick={handleFinalizar}>
+                    {saving ? <Spinner animation="border" size="sm" /> : "Finalizar posta"}
                   </Button>
-                  <Button variant="outline-danger" className="flex-fill" onClick={handleCancelar}>
+                  <Button variant="outline-danger" className="flex-fill" disabled={saving} onClick={handleCancelar}>
                     Cancelar
                   </Button>
                 </div>
